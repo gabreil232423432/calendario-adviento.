@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#40251d">
+<title>Calendario de Adviento</title>
+<style>
+:root{--cream:#fff3dc;--gold:#e8b86b;--red:#8d2638;--green:#174c3d;--ink:#38251f}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Georgia,serif;color:var(--cream);background:radial-gradient(circle at top,#795035 0,#321e1a 55%,#160f10 100%);padding:28px 16px 50px}
+header{text-align:center;max-width:720px;margin:0 auto 24px}
+.kicker{font:700 .75rem Arial,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#f3c982}
+h1{font-size:clamp(2rem,7vw,3.6rem);margin:10px 0;color:#fff1d5;text-shadow:0 4px 16px #160b08}
+header p{font:1rem/1.5 Arial,sans-serif;color:#f0d9bd;margin:0 auto;max-width:520px}
+.progress-wrap{max-width:520px;margin:22px auto 0;background:#ffffff25;border-radius:99px;height:8px;overflow:hidden}
+#progress{height:100%;width:0;background:linear-gradient(90deg,#e6aa55,#fff0bf);transition:width .3s}
+#progressText{font: .8rem Arial,sans-serif;color:#f5dfbf;margin-top:8px}
+.calendar{width:min(760px,100%);margin:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.day{position:relative;min-height:108px;border:1px solid #f6d49a88;border-radius:14px;color:#fff4df;cursor:pointer;overflow:hidden;box-shadow:0 8px 18px #10090766;transition:transform .18s,filter .18s;background:linear-gradient(145deg,#a33b4a,#642334)}
+.day:nth-child(3n){background:linear-gradient(145deg,#26705b,#174536)}
+.day:nth-child(3n+2){background:linear-gradient(145deg,#d39a4e,#87552c)}
+.day:hover{transform:translateY(-3px);filter:brightness(1.12)}
+.day:focus-visible{outline:3px solid white;outline-offset:3px}
+.day .num{font:700 2rem Arial,sans-serif;display:block;margin-top:12px;text-shadow:0 2px 5px #0005}
+.day .hint{font: .72rem Arial,sans-serif;display:block;margin-top:7px;opacity:.9}
+.day.opened:after{content:"✓";position:absolute;right:9px;top:7px;font:700 1rem Arial;color:#fff1b7}
+.day:disabled{cursor:default;filter:saturate(.65);opacity:.8}
+.day:disabled:hover{transform:none}
+.modal{position:fixed;inset:0;background:#100b0bd9;display:none;place-items:center;padding:20px;z-index:5}
+.modal.show{display:grid}
+.panel{width:min(440px,100%);background:linear-gradient(160deg,#fff4df,#f3d6ad);color:var(--ink);border-radius:22px;padding:28px 24px;text-align:center;box-shadow:0 20px 70px #0009;position:relative;border:3px solid #d8a65e}
+.panel .daytag{font:700 .75rem Arial,sans-serif;letter-spacing:.12em;color:#8d5b2d;text-transform:uppercase}
+.panel h2{font-size:1.8rem;margin:12px 0}
+#message{font:1.08rem/1.6 Arial,sans-serif;margin:0 0 20px}
+.close{border:0;background:var(--red);color:white;border-radius:99px;padding:12px 24px;font-weight:700;cursor:pointer}
+.decoration{font-size:1.6rem;margin-bottom:8px}
+footer{text-align:center;font: .78rem Arial,sans-serif;color:#d9bfa0;margin:24px auto 0}
+@media(min-width:600px){.calendar{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}.day{min-height:118px}}
+@media(max-width:360px){.calendar{gap:8px}.day{min-height:92px}.day .num{font-size:1.6rem}}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Una sorpresa para cada día</div>
+  <h1>✨ Calendario de Adviento ✨</h1>
+  <p>Del 1 al 24 de diciembre. Abrí una ventanita por día y descubrí una frase, un desafío o una pequeña sorpresa.</p>
+  <div class="progress-wrap"><div id="progress"></div></div>
+  <div id="progressText">0 de 24 días descubiertos</div>
+</header>
+
+<main class="calendar" id="calendar" aria-label="Calendario de Adviento"></main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="panel">
+    <div class="decoration">🎄 ✨ 🎁</div>
+    <div class="daytag" id="dayTag">Día 1</div>
+    <h2 id="modalTitle">¡Una sorpresa!</h2>
+    <p id="message"></p>
+    <button class="close" id="closeBtn">Cerrar</button>
+  </div>
+</div>
+<footer>Hecho con cariño · Diciembre 2026</footer>
+<script>
+const surprises = [
+ ["Una frase","Que nunca te falten motivos para sonreír. 💛"],
+ ["Actividad","Mandale un mensaje lindo a alguien que quieras."],
+ ["Mini desafío","Hoy sacate una foto de algo que te haga feliz."],
+ ["Una frase","Los pequeños momentos también pueden ser inolvidables. ✨"],
+ ["Actividad","Escuchá tu canción favorita y disfrutala a todo volumen."],
+ ["Sorpresa","¡Hoy te ganaste un deseo! Pedí algo lindo para este mes. 🌟"],
+ ["Mini desafío","Hacé reír a alguien hoy."],
+ ["Una frase","No hace falta que todo sea perfecto para que sea especial."],
+ ["Actividad","Prepará algo rico para compartir."],
+ ["Mini desafío","Recordá uno de tus mejores momentos de este año."],
+ ["Una frase","La magia está en las cosas simples. 🎄"],
+ ["Actividad","Mirá una película navideña o tu película favorita."],
+ ["Sorpresa","Cupón válido por un abrazo enorme. 🤗"],
+ ["Mini desafío","Decile gracias a alguien que te haya ayudado."],
+ ["Una frase","Cada día es una nueva oportunidad para crear recuerdos."],
+ ["Actividad","Hacé una lista de tres cosas que te gustaría lograr."],
+ ["Mini desafío","Compartí una anécdota que siempre te haga reír."],
+ ["Sorpresa","¡Hoy toca un descanso y un ratito para vos! ☕"],
+ ["Una frase","Lo mejor de estas fechas es compartirlas."],
+ ["Actividad","Elegí una canción para que sea la banda sonora de diciembre."],
+ ["Mini desafío","Mandá buenos deseos a alguien especial."],
+ ["Una frase","Que la ilusión nunca se apague. ⭐"],
+ ["Actividad","Prepará algo especial para la víspera de Navidad."],
+ ["Sorpresa","¡Feliz Navidad! Que hoy esté lleno de cariño, paz y momentos hermosos. 🎅"]
+];
+const calendar=document.getElementById("calendar");
+const modal=document.getElementById("modal");
+const today=new Date();
+const isDecember2026=today.getFullYear()===2026 && today.getMonth()===11;
+const unlockedDay=isDecember2026?today.getDate():0;
+const opened=new Set(JSON.parse(localStorage.getItem("advent-opened-2026")||"[]"));
+function updateProgress(){
+  document.getElementById("progress").style.width=(opened.size/24*100)+"%";
+  document.getElementById("progressText").textContent=`${opened.size} de 24 días descubiertos`;
+}
+function showDay(day){
+  const [kind,message]=surprises[day-1];
+  document.getElementById("dayTag").textContent=`Día ${day} · ${kind}`;
+  document.getElementById("modalTitle").textContent=kind==="Sorpresa"?"¡Una sorpresa!":kind==="Actividad"?"Tu misión de hoy":kind==="Mini desafío"?"¡Aceptá el desafío!":"Una frase para vos";
+  document.getElementById("message").textContent=message;
+  modal.classList.add("show");
+  opened.add(day);
+  localStorage.setItem("advent-opened-2026",JSON.stringify([...opened]));
+  const btn=calendar.querySelector(`[data-day="${day}"]`);
+  if(btn)btn.classList.add("opened");
+  updateProgress();
+}
+for(let day=1;day<=24;day++){
+  const btn=document.createElement("button");
+  btn.className="day"+(opened.has(day)?" opened":"");
+  btn.dataset.day=day;
+  btn.innerHTML=`<span class="num">${day}</span><span class="hint">${opened.has(day)?"Ya descubierta":"Abrir sorpresa"}</span>`;
+  btn.disabled=day>unlockedDay;
+  if(btn.disabled){btn.title="Esta ventanita se habilita el "+day+" de diciembre";}
+  btn.addEventListener("click",()=>showDay(day));
+  calendar.appendChild(btn);
+}
+document.getElementById("closeBtn").addEventListener("click",()=>modal.classList.remove("show"));
+modal.addEventListener("click",e=>{if(e.target===modal)modal.classList.remove("show")});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")modal.classList.remove("show")});
+updateProgress();
+</script>
+</body>
+</html>
